@@ -1,0 +1,117 @@
+/* Employee Setup action buttons — isolated from global button / admin-visible-action-btn rules */
+
+.employees-module-shell .employee-setup-page button.setup-action-btn,
+.employee-setup-page button.setup-action-btn,
+button.setup-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 0.75rem;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+  /* Light mode — soft off-white, blends with setup cards */
+  background-color: #fafbfc !important;
+  background-image: none !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.employees-module-shell .employee-setup-page button.setup-action-btn span,
+.employee-setup-page button.setup-action-btn span,
+button.setup-action-btn span,
+.employees-module-shell .employee-setup-page button.setup-action-btn svg,
+.employee-setup-page button.setup-action-btn svg,
+button.setup-action-btn svg {
+  color: #334155 !important;
+  fill: none !important;
+  stroke: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
+}
+
+.employees-module-shell .employee-setup-page button.setup-action-btn:hover,
+.employee-setup-page button.setup-action-btn:hover,
+button.setup-action-btn:hover {
+  background-color: #2b1555 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #2b1555 !important;
+  box-shadow: 0 4px 14px rgba(43, 21, 85, 0.35) !important;
+  transform: translateY(-1px);
+}
+
+.employees-module-shell .employee-setup-page button.setup-action-btn:hover span,
+.employee-setup-page button.setup-action-btn:hover span,
+button.setup-action-btn:hover span,
+.employees-module-shell .employee-setup-page button.setup-action-btn:hover svg,
+.employee-setup-page button.setup-action-btn:hover svg,
+button.setup-action-btn:hover svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.employees-module-shell .employee-setup-page button.setup-action-btn:active,
+.employee-setup-page button.setup-action-btn:active,
+button.setup-action-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(43, 21, 85, 0.28) !important;
+}
+
+.employees-module-shell .employee-setup-page button.setup-action-btn:disabled,
+.employee-setup-page button.setup-action-btn:disabled,
+button.setup-action-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+/* Dark mode */
+.dark .employees-module-shell .employee-setup-page button.setup-action-btn,
+.dark .employee-setup-page button.setup-action-btn,
+.dark button.setup-action-btn {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+  box-shadow: none !important;
+}
+
+.dark .employees-module-shell .employee-setup-page button.setup-action-btn span,
+.dark .employee-setup-page button.setup-action-btn span,
+.dark button.setup-action-btn span,
+.dark .employees-module-shell .employee-setup-page button.setup-action-btn svg,
+.dark .employee-setup-page button.setup-action-btn svg,
+.dark button.setup-action-btn svg {
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+.dark .employees-module-shell .employee-setup-page button.setup-action-btn:hover,
+.dark .employee-setup-page button.setup-action-btn:hover,
+.dark button.setup-action-btn:hover {
+  background-color: #2b1555 !important;
+  border-color: #2b1555 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(43, 21, 85, 0.45) !important;
+}
+
+.dark .employees-module-shell .employee-setup-page button.setup-action-btn:hover span,
+.dark .employee-setup-page button.setup-action-btn:hover span,
+.dark button.setup-action-btn:hover span,
+.dark .employees-module-shell .employee-setup-page button.setup-action-btn:hover svg,
+.dark .employee-setup-page button.setup-action-btn:hover svg,
+.dark button.setup-action-btn:hover svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
