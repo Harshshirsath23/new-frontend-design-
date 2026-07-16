@@ -11,34 +11,48 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import loginGraphic from "../../assets/login_graphic.png";
 import { readPersistedTheme, setGlobalTheme } from "../../lib/theme";
-import hrPattern from "../../assets/hr_pattern.png";
-import hr_pattern_dark from "../../assets/hr_pattern_dark.png";
-import companyLogo from "../../assets/logos/hrms.avif";
-
-const BRAND = {
-  primary: "#2B1555",
-  primaryLight: "#4A2D8A",
-  accent: "#8B5CF6",
-  accentSoft: "rgba(139, 92, 246, 0.14)",
-};
 
 const COLORS = {
   light: {
+    rootBg:
+      "radial-gradient(1100px 760px at 72% 26%, rgba(99, 132, 224, 0.16), transparent 62%), linear-gradient(160deg, #f7f8fc 0%, #eef1f8 58%, #f3f5fb 100%)",
+    leftBg:
+      "radial-gradient(900px 720px at 62% 42%, rgba(120, 150, 235, 0.18), transparent 60%), linear-gradient(150deg, #eef1f8 0%, #e6eaf4 52%, #eef1f8 100%)",
+    markFrom: "#c3cbe0",
+    markTo: "#7f8db3",
+    beam: "rgba(120, 150, 235, 0.28)",
     panel: "#FFFFFF",
-    panelBorder: "rgba(43, 21, 85, 0.08)",
-    inputBg: "#F8FAFC",
+    panelBorder: "rgba(15, 23, 42, 0.08)",
+    inputBg: "#F6F8FC",
     text: "#0F172A",
     muted: "#64748B",
+    heroText: "#0F172A",
+    heroMuted: "rgba(15, 23, 42, 0.62)",
   },
   dark: {
-    panel: "rgba(15, 23, 42, 0.92)",
-    panelBorder: "rgba(255, 255, 255, 0.08)",
-    inputBg: "rgba(255, 255, 255, 0.04)",
-    text: "#F8FAFC",
-    muted: "#94A3B8",
+    rootBg:
+      "radial-gradient(1100px 760px at 72% 26%, rgba(52, 78, 150, 0.16), transparent 62%), linear-gradient(160deg, #050608 0%, #0a0d14 58%, #070a11 100%)",
+    leftBg:
+      "radial-gradient(880px 720px at 60% 42%, rgba(58, 96, 190, 0.22), transparent 58%), linear-gradient(150deg, #06070a 0%, #090c13 52%, #060709 100%)",
+    markFrom: "#3a4a68",
+    markTo: "#8fa4d6",
+    beam: "rgba(150, 178, 255, 0.22)",
+    panel: "rgba(16, 20, 30, 0.72)",
+    panelBorder: "rgba(255, 255, 255, 0.09)",
+    inputBg: "rgba(255, 255, 255, 0.035)",
+    text: "#F5F7FA",
+    muted: "#8B93A7",
+    heroText: "#F5F7FA",
+    heroMuted: "rgba(245, 247, 250, 0.66)",
   },
+};
+
+const ACCENT = {
+  from: "#3B82F6",
+  to: "#2563EB",
+  soft: "rgba(59, 130, 246, 0.16)",
+  glow: "rgba(59, 130, 246, 0.45)",
 };
 
 const DEMO_ACCOUNTS = {
@@ -51,6 +65,43 @@ const DEMO_ACCOUNTS = {
 const LEFT_SUBTEXT =
   "A calm, secure command center for attendance, payroll, onboarding, approvals, and every employee moment.";
 
+/**
+ * Crisp geometric "A" mark: a thin left leg, a bold right leg with an open
+ * apex, and a connecting crossbar. Rendered as vector paths so it stays sharp
+ * at any scale (used both as the small brand icon and the giant watermark).
+ */
+function LogoMark({
+  className,
+  gradientId,
+  from,
+  to,
+}: {
+  className?: string;
+  gradientId: string;
+  from: string;
+  to: string;
+}) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 100 100"
+      fill={`url(#${gradientId})`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={from} />
+          <stop offset="1" stopColor={to} />
+        </linearGradient>
+      </defs>
+      <polygon points="46,18 54,18 28,86 20,86" />
+      <polygon points="58,18 72,18 96,86 80,86" />
+      <polygon points="37,58 72,58 72,67 37,67" />
+    </svg>
+  );
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const { login, isAuthenticated, user, loading: authBootstrapping } = useAuth();
@@ -61,7 +112,6 @@ export function LoginPage() {
 
   const c = COLORS[theme];
   const isLight = theme === "light";
-  const patternImg = isLight ? hrPattern : hr_pattern_dark;
 
   const [empcode, setEmpcode] = useState("");
   const [password, setPassword] = useState("");
@@ -147,69 +197,67 @@ export function LoginPage() {
       .login-root {
         min-height: 100vh;
         color: ${c.text};
-        background: ${isLight
-          ? "linear-gradient(145deg, #faf8ff 0%, #f3efff 42%, #eef2ff 100%)"
-          : "linear-gradient(145deg, #0a0612 0%, #0f172a 50%, #120822 100%)"};
+        background: ${c.rootBg};
       }
 
       .login-container {
         display: grid;
-        grid-template-columns: 40% 60%;
+        grid-template-columns: 48% 52%;
         width: 100%;
         min-height: 100vh;
         position: relative;
       }
 
-      /* ── Left brand panel (40%) — match reference design ── */
+      /* ── Left brand panel — sleek watermark canvas ── */
       .left-panel {
         position: relative;
         overflow: hidden;
         isolation: isolate;
-        z-index: 1;
         min-height: 100vh;
-        clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
-        background: #0b1120;
+        background: ${c.leftBg};
+        border-right: 1px solid ${c.panelBorder};
       }
 
-      .left-panel-bg {
+      /* soft blue radial glow behind the mark */
+      .left-glow {
         position: absolute;
-        inset: 0;
-        z-index: 0;
+        width: 70%;
+        aspect-ratio: 1;
+        top: 50%;
+        left: 52%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, ${ACCENT.glow}, transparent 68%);
+        filter: blur(80px);
+        opacity: ${isLight ? "0.5" : "0.65"};
         pointer-events: none;
+        z-index: 0;
       }
 
-      .left-bg-img {
+      /* diagonal light beam, echoing the reference sheen */
+      .left-beam {
         position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        filter: saturate(1.02) contrast(1.04) brightness(${isLight ? "1" : "0.9"});
-        transform: scale(1.006);
-      }
-
-      .left-panel-bg::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background:
-          linear-gradient(90deg, rgba(8, 13, 24, 0.38) 0%, rgba(2, 6, 23, 0.28) 48%, rgba(2, 6, 23, 0.06) 100%),
-          radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.18), transparent 30%),
-          linear-gradient(180deg, rgba(2, 6, 23, 0.1), rgba(2, 6, 23, 0.22));
+        inset: -20% -30%;
+        background: linear-gradient(118deg, transparent 46%, ${c.beam} 60%, transparent 74%);
+        pointer-events: none;
         z-index: 1;
+        mix-blend-mode: ${isLight ? "multiply" : "screen"};
       }
 
-      .left-panel-bg::after {
-        content: "";
+      /* massive faded "A" watermark */
+      .watermark {
         position: absolute;
-        inset: 0;
-        background:
-          repeating-linear-gradient(100deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px, transparent 1px, transparent 7px),
-          linear-gradient(180deg, transparent 0%, rgba(2, 6, 23, 0.18) 100%);
-        mix-blend-mode: soft-light;
-        opacity: ${isLight ? "0.38" : "0.52"};
-        z-index: 2;
+        height: 118%;
+        width: auto;
+        top: 50%;
+        left: 54%;
+        transform: translate(-50%, -50%) rotate(-2deg);
+        z-index: 1;
+        opacity: ${isLight ? "0.4" : "0.42"};
+        -webkit-mask-image: linear-gradient(115deg, transparent 8%, #000 44%, #000 66%, transparent 96%);
+        mask-image: linear-gradient(115deg, transparent 8%, #000 44%, #000 66%, transparent 96%);
+        filter: drop-shadow(0 30px 80px rgba(0, 0, 0, ${isLight ? "0.08" : "0.5"}));
+        pointer-events: none;
       }
 
       .left-panel-body {
@@ -220,15 +268,7 @@ export function LoginPage() {
         justify-content: space-between;
         min-height: 100vh;
         width: 100%;
-        padding: clamp(32px, 5vw, 68px) clamp(28px, 5.4vw, 82px);
-        padding-right: clamp(40px, 7vw, 88px);
-      }
-
-      .brand,
-      .left-content,
-      .left-footer {
-        position: relative;
-        flex-shrink: 0;
+        padding: clamp(32px, 5vw, 68px) clamp(28px, 5vw, 76px);
       }
 
       .brand {
@@ -238,87 +278,76 @@ export function LoginPage() {
       }
 
       .brand-icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.12);
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, ${ACCENT.from}, ${ACCENT.to});
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        padding: 9px;
+        box-shadow: 0 10px 26px -8px ${ACCENT.glow};
         flex-shrink: 0;
       }
 
-      .brand-logo {
-        width: 44px;
-        height: 44px;
-        object-fit: contain;
+      .brand-icon svg {
+        width: 100%;
+        height: 100%;
       }
 
       .brand-title {
         font-size: 15px;
         font-weight: 700;
         letter-spacing: -0.2px;
-        color: #fff;
+        color: ${c.heroText};
         margin: 0;
-        text-shadow: 0 1px 18px rgba(2, 6, 23, 0.22);
       }
 
       .brand-sub {
         font-size: 11px;
-        color: rgba(255, 255, 255, 0.74);
+        color: ${c.heroMuted};
         font-weight: 500;
-        margin: 0;
+        margin: 2px 0 0;
       }
 
       .left-content {
-        max-width: 430px;
+        max-width: 440px;
         width: 100%;
         margin-block: auto;
-        padding: clamp(22px, 3vw, 34px);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 18px;
-        background: rgba(2, 6, 23, 0.22);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        box-shadow:
-          0 24px 80px rgba(2, 6, 23, 0.22),
-          inset 0 1px 0 rgba(255, 255, 255, 0.16);
       }
 
       .headline {
-        font-size: clamp(30px, 3.4vw, 42px);
-        line-height: 1.14;
+        font-size: clamp(32px, 3.6vw, 46px);
+        line-height: 1.1;
         font-weight: 700;
-        letter-spacing: -0.6px;
-        color: #fff;
-        margin: 0 0 14px;
-        text-shadow: 0 16px 44px rgba(2, 6, 23, 0.34);
+        letter-spacing: -1px;
+        color: ${c.heroText};
+        margin: 0 0 18px;
       }
 
       .headline span {
-        color: rgba(255, 255, 255, 0.82);
+        background: linear-gradient(120deg, ${ACCENT.from}, ${ACCENT.to});
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
       .subtext {
-        font-size: 14.5px;
-        line-height: 1.65;
-        color: rgba(255, 255, 255, 0.78);
+        font-size: 15px;
+        line-height: 1.68;
+        color: ${c.heroMuted};
         margin: 0;
+        max-width: 400px;
       }
 
       .left-footer p {
         font-size: 11px;
-        color: rgba(255, 255, 255, 0.66);
+        color: ${c.heroMuted};
         margin: 0;
         font-weight: 500;
-        text-shadow: 0 1px 14px rgba(2, 6, 23, 0.35);
       }
 
-      /* ── Right panel (60%) ── */
+      /* ── Right panel — the form ── */
       .right-panel {
         position: relative;
         display: flex;
@@ -326,59 +355,6 @@ export function LoginPage() {
         justify-content: center;
         padding: clamp(32px, 5vw, 56px) clamp(40px, 6vw, 80px);
         overflow: hidden;
-        z-index: 2;
-      }
-
-      .right-panel::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background-image: url(${patternImg});
-        background-repeat: no-repeat;
-        background-size: cover;
-        background-position: center;
-        opacity: ${isLight ? "0.22" : "0.16"};
-        filter: ${isLight
-          ? "contrast(1.2) saturate(0.9) brightness(0.88)"
-          : "contrast(1.15) brightness(1.08)"};
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      .right-panel::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: ${isLight
-          ? "linear-gradient(135deg, rgba(250, 248, 255, 0.38) 0%, rgba(238, 232, 255, 0.22) 100%)"
-          : "linear-gradient(135deg, rgba(10, 6, 18, 0.38) 0%, rgba(15, 23, 42, 0.28) 100%)"};
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      .right-glow-a,
-      .right-glow-b {
-        position: absolute;
-        border-radius: 50%;
-        pointer-events: none;
-        filter: blur(60px);
-        z-index: 0;
-      }
-
-      .right-glow-a {
-        width: 420px;
-        height: 420px;
-        top: -120px;
-        right: -80px;
-        background: radial-gradient(circle, rgba(139, 92, 246, ${isLight ? "0.14" : "0.12"}), transparent 70%);
-      }
-
-      .right-glow-b {
-        width: 360px;
-        height: 360px;
-        bottom: -100px;
-        left: -60px;
-        background: radial-gradient(circle, rgba(43, 21, 85, ${isLight ? "0.08" : "0.15"}), transparent 70%);
       }
 
       .theme-toggle {
@@ -388,7 +364,7 @@ export function LoginPage() {
         width: 42px;
         height: 42px;
         border: 1px solid ${c.panelBorder};
-        background: ${isLight ? "rgba(255,255,255,0.85)" : c.panel};
+        background: ${isLight ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)"};
         border-radius: 12px;
         display: flex;
         align-items: center;
@@ -398,19 +374,18 @@ export function LoginPage() {
         transition: all 0.2s ease;
         z-index: 10;
         backdrop-filter: blur(12px);
-        box-shadow: 0 4px 16px rgba(43, 21, 85, 0.06);
       }
 
       .theme-toggle:hover {
-        color: ${BRAND.primary};
-        border-color: rgba(43, 21, 85, 0.2);
+        color: ${ACCENT.to};
+        border-color: ${ACCENT.soft};
       }
 
       .login-card-wrap {
         position: relative;
         z-index: 2;
         width: 100%;
-        max-width: 440px;
+        max-width: 420px;
       }
 
       .mobile-brand {
@@ -424,10 +399,12 @@ export function LoginPage() {
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        background: ${BRAND.primary};
-        padding: 6px;
-        object-fit: contain;
+        background: linear-gradient(135deg, ${ACCENT.from}, ${ACCENT.to});
+        padding: 9px;
+        flex-shrink: 0;
       }
+
+      .mobile-brand-icon svg { width: 100%; height: 100%; }
 
       .mobile-brand-title {
         font-size: 15px;
@@ -444,17 +421,19 @@ export function LoginPage() {
       }
 
       .login-card {
-        padding: clamp(32px, 4vw, 40px);
+        padding: clamp(30px, 4vw, 40px);
         background: ${c.panel};
         border: 1px solid ${c.panelBorder};
-        border-radius: 24px;
+        border-radius: 22px;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
         box-shadow: ${isLight
-          ? "0 24px 64px -16px rgba(43, 21, 85, 0.14), 0 8px 24px -8px rgba(15, 23, 42, 0.08)"
-          : "0 24px 64px -16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255,255,255,0.04)"};
+          ? "0 24px 64px -20px rgba(15, 23, 42, 0.18)"
+          : "0 24px 70px -18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.05)"};
       }
 
       .signin-header {
-        margin-bottom: 32px;
+        margin-bottom: 30px;
       }
 
       .signin-title {
@@ -496,8 +475,8 @@ export function LoginPage() {
       }
 
       .input-wrap:focus-within {
-        border-color: rgba(43, 21, 85, 0.35);
-        box-shadow: 0 0 0 3px rgba(43, 21, 85, 0.08);
+        border-color: ${ACCENT.to};
+        box-shadow: 0 0 0 3px ${ACCENT.soft};
       }
 
       .input-wrap.has-toggle {
@@ -508,12 +487,11 @@ export function LoginPage() {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 50px;
-        min-width: 50px;
+        width: 48px;
+        min-width: 48px;
         flex-shrink: 0;
         color: ${c.muted};
         border-right: 1px solid ${c.panelBorder};
-        background: ${isLight ? "rgba(43, 21, 85, 0.03)" : "rgba(255,255,255,0.03)"};
       }
 
       .input {
@@ -565,7 +543,7 @@ export function LoginPage() {
 
       .pw-toggle:hover {
         color: ${c.text};
-        background: rgba(43, 21, 85, 0.06);
+        background: ${ACCENT.soft};
       }
 
       .extra {
@@ -588,25 +566,25 @@ export function LoginPage() {
       .remember input {
         width: 16px;
         height: 16px;
-        accent-color: ${BRAND.primary};
+        accent-color: ${ACCENT.to};
         cursor: pointer;
       }
 
       .forgot {
-        color: ${BRAND.primaryLight};
+        color: ${ACCENT.to};
         text-decoration: none;
         font-weight: 600;
         transition: color 0.2s ease;
       }
 
       .forgot:hover {
-        color: ${BRAND.accent};
+        color: ${ACCENT.from};
       }
 
       .submit-btn {
         width: 100%;
         height: 48px;
-        background: linear-gradient(135deg, ${BRAND.primary} 0%, ${BRAND.primaryLight} 100%);
+        background: linear-gradient(135deg, ${ACCENT.from} 0%, ${ACCENT.to} 100%);
         color: #fff;
         border: none;
         border-radius: 12px;
@@ -619,12 +597,12 @@ export function LoginPage() {
         justify-content: center;
         gap: 8px;
         font-family: inherit;
-        box-shadow: 0 8px 24px -6px rgba(43, 21, 85, 0.45);
+        box-shadow: 0 10px 26px -8px ${ACCENT.glow};
       }
 
       .submit-btn:hover:not(:disabled) {
         transform: translateY(-1px);
-        box-shadow: 0 12px 28px -6px rgba(43, 21, 85, 0.5);
+        box-shadow: 0 14px 30px -8px ${ACCENT.glow};
       }
 
       .submit-btn:active:not(:disabled) {
@@ -667,10 +645,10 @@ export function LoginPage() {
       .demo-chip {
         height: 36px;
         padding: 0 12px;
-        background: ${isLight ? "rgba(43, 21, 85, 0.04)" : "rgba(255,255,255,0.04)"};
+        background: ${isLight ? "rgba(37, 99, 235, 0.05)" : "rgba(255,255,255,0.04)"};
         border: 1px solid ${c.panelBorder};
         border-radius: 10px;
-        color: ${isLight ? BRAND.primary : "#c4b5fd"};
+        color: ${isLight ? ACCENT.to : "#93b4fd"};
         font-size: 11.5px;
         font-weight: 600;
         cursor: pointer;
@@ -679,8 +657,8 @@ export function LoginPage() {
       }
 
       .demo-chip:hover {
-        background: ${isLight ? "rgba(43, 21, 85, 0.08)" : "rgba(139, 92, 246, 0.12)"};
-        border-color: rgba(139, 92, 246, 0.35);
+        background: ${ACCENT.soft};
+        border-color: ${ACCENT.soft};
       }
 
       .error {
@@ -726,7 +704,6 @@ export function LoginPage() {
         .right-panel {
           min-height: 100vh;
           padding: 24px;
-          margin-left: 0;
         }
       }
       `}</style>
@@ -734,18 +711,19 @@ export function LoginPage() {
       <div className="login-root">
         <div className="login-container">
           <div className="left-panel">
-            <div className="left-panel-bg" aria-hidden="true">
-              <img
-                src={loginGraphic}
-                alt=""
-                className="left-bg-img"
-              />
-            </div>
+            <div className="left-glow" aria-hidden="true" />
+            <div className="left-beam" aria-hidden="true" />
+            <LogoMark
+              className="watermark"
+              gradientId="watermark-grad"
+              from={c.markFrom}
+              to={c.markTo}
+            />
 
             <div className="left-panel-body">
               <div className="brand">
                 <div className="brand-icon">
-                  <img src={companyLogo} alt="Company Logo" className="brand-logo" />
+                  <LogoMark gradientId="brand-grad" from="#ffffff" to="#dbe6ff" />
                 </div>
                 <div>
                   <h2 className="brand-title">HRMS Portal</h2>
@@ -769,9 +747,6 @@ export function LoginPage() {
           </div>
 
           <div className="right-panel">
-            <div className="right-glow-a" aria-hidden="true" />
-            <div className="right-glow-b" aria-hidden="true" />
-
             <button
               className="theme-toggle"
               onClick={handleThemeToggle}
@@ -783,7 +758,9 @@ export function LoginPage() {
 
             <div className="login-card-wrap">
               <div className="mobile-brand">
-                <img src={companyLogo} alt="" className="mobile-brand-icon" />
+                <div className="mobile-brand-icon">
+                  <LogoMark gradientId="mobile-grad" from="#ffffff" to="#dbe6ff" />
+                </div>
                 <div>
                   <p className="mobile-brand-title">HRMS Portal</p>
                   <p className="mobile-brand-sub">Workforce Management Platform</p>
